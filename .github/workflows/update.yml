@@ -27,7 +27,7 @@ jobs:
 
     - name: 4. 업데이트 파이썬 스크립트 실행!!
       # 🚨 아래 'update_data.py' 부분을 선생님이 올리신 파이썬 파일 이름과 똑같이 맞춰주세요.
-      run: python update_data.py 
+      run: python autocrawling.py 
 
     - name: 5. 업데이트된 CSV 파일들을 깃허브에 다시 저장하기
       run: |
