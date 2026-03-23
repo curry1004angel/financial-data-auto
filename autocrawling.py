@@ -21,7 +21,7 @@ assets_to_update = [
 
     # 유럽
     {"file_path": "stock/[UK]FTSE 100/#0 FTSE 100 HD Total.csv", "ticker": "^FTSE"},
-    {"file_path": "stock/[germany]DAX/#0 DAX HD Total.csv", "ticker": "^GDAXI"},
+    {"file_path": "stock/[Germany]DAX/#0 DAX HD Total.csv", "ticker": "^GDAXI"},
     {"file_path": "stock/[France]CAC 40/#0 CAC 40 HD Total.csv", "ticker": "^FCHI"},
     {"file_path": "stock/[EURO]Euro Stoxx 50/#0 Euro Stoxx 50 HD Total.csv", "ticker": "^STOXX50E"},
     {"file_path": "stock/[Italy]FTSE MIB/#0 FTSE MIB HD Total.csv", "ticker": "FTSEMIB.MI"},
