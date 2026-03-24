@@ -10,7 +10,7 @@ assets_to_update = [
     # 북미
     {"file_path": "stock/[US]S&P500/#0 S&P 500 HD Total.csv", "ticker": "^GSPC"},
     {"file_path": "stock/[US]Dow Jones Industrial Average/#0 Dow Jones Industrial Average HD Total.csv", "ticker": "^DJI"},
-    {"file_path": "stock/[US]NASDAQ/#0 NASDAQ Composite HD Total.csv", "ticker": "^IXIC"},
+    {"file_path": "stock/[US]NASDAQ/#0 NASDAQ HD Total.csv", "ticker": "^IXIC"},
     {"file_path": "stock/[US]RUSSELL 2000/#0 US Small Cap 2000 HD Total.csv", "ticker": "^RUT"},
     {"file_path": "stock/[US]S&P500 VIX/#0 CBOE Volatility Index HD Total.csv", "ticker": "^VIX"},
     {"file_path": "stock/[Canada]S&P_TSX/#0 S&P_TSX Composite HD Total.csv", "ticker": "^GSPTSE"},
