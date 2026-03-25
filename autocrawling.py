@@ -1,127 +1,187 @@
+import os
 import pandas as pd
 import yfinance as yf
-from datetime import datetime, timedelta
-import os
+from datetime import datetime
 
-# =====================================================================
-# 1. 업데이트할 전체 지수 및 파일 경로 리스트 (여기에 추가되었습니다!)
-# =====================================================================
-assets_to_update = [
-    # 북미
-    {"file_path": "stock/[US]S&P500/#0 S&P 500 HD Total.csv", "ticker": "^GSPC"},
-    {"file_path": "stock/[US]Dow Jones Industrial Average/#0 Dow Jones Industrial Average HD Total.csv", "ticker": "^DJI"},
-    {"file_path": "stock/[US]NASDAQ/#0 NASDAQ HD Total.csv", "ticker": "^IXIC"},
-    {"file_path": "stock/[US]RUSSELL 2000/#0 US Small Cap 2000 HD Total.csv", "ticker": "^RUT"},
-    {"file_path": "stock/[US]S&P500 VIX/#0 CBOE Volatility Index HD Total.csv", "ticker": "^VIX"},
-    {"file_path": "stock/[Canada]S&P_TSX/#0 S&P_TSX Composite HD Total.csv", "ticker": "^GSPTSE"},
-    
-    # 중남미
-    {"file_path": "stock/[Mexico]S&P_BMV IPC/#0 S&P_BMV IPC HD Total.csv", "ticker": "^MXX"},
-    {"file_path": "stock/[Brazil]Bovespa/#0 Bovespa HD Total.csv", "ticker": "^BVSP"},
+# 1. 모든 자산 리스트 (초기화 스크립트와 완벽히 동일)
+assets = [
+    # --- 주식 (북미 & 남미) ---
+    {"category": "주식", "region": "북미 & 남미", "folder": "[US]S&P 500", "name": "S&P 500", "ticker": "^GSPC"},
+    {"category": "주식", "region": "북미 & 남미", "folder": "[US]S&P 500 TR", "name": "S&P 500 TR", "ticker": "^SP500TR"},
+    {"category": "주식", "region": "북미 & 남미", "folder": "[US]Dow Jones", "name": "Dow Jones", "ticker": "^DJI"},
+    {"category": "주식", "region": "북미 & 남미", "folder": "[US]NASDAQ", "name": "NASDAQ", "ticker": "^IXIC"},
+    {"category": "주식", "region": "북미 & 남미", "folder": "[US]Russell 2000", "name": "Russell 2000", "ticker": "^RUT"},
+    {"category": "주식", "region": "북미 & 남미", "folder": "[US]VIX", "name": "VIX", "ticker": "^VIX"},
+    {"category": "주식", "region": "북미 & 남미", "folder": "[Canada]S&P TSX", "name": "S&P TSX", "ticker": "^GSPTSE"},
+    {"category": "주식", "region": "북미 & 남미", "folder": "[Brazil]Bovespa", "name": "Bovespa", "ticker": "^BVSP"},
+    {"category": "주식", "region": "북미 & 남미", "folder": "[Mexico]IPC", "name": "Mexico IPC", "ticker": "^MXX"},
 
-    # 유럽
-    {"file_path": "stock/[UK]FTSE 100/#0 FTSE 100 HD Total.csv", "ticker": "^FTSE"},
-    {"file_path": "stock/[Germany]DAX/#0 DAX HD Total.csv", "ticker": "^GDAXI"},
-    {"file_path": "stock/[France]CAC 40/#0 CAC 40 HD Total.csv", "ticker": "^FCHI"},
-    {"file_path": "stock/[EURO]Euro Stoxx 50/#0 Euro Stoxx 50 HD Total.csv", "ticker": "^STOXX50E"},
-    {"file_path": "stock/[Italy]FTSE MIB/#0 FTSE MIB HD Total.csv", "ticker": "FTSEMIB.MI"},
-    {"file_path": "stock/[Spain]IBEX 35/#0 IBEX 35 HD Total.csv", "ticker": "^IBEX"},
-    {"file_path": "stock/[Netherlands]AEX (AEX)/#0 AEX HD Total.csv", "ticker": "^AEX"},
-    {"file_path": "stock/[Swiss]SMI/#0 SMI HD Total.csv", "ticker": "^SSMI"},
-    {"file_path": "stock/[Sweden]OMX Stockholm 30/#0 OMX Stockholm 30 HD Total.csv", "ticker": "^OMX"},
-    {"file_path": "stock/[Denmark]OMX Copenhagen 25/#0 OMX Copenhagen 25 HD Total.csv", "ticker": "^OMXC25"},
-    {"file_path": "stock/[Austria]ATX/#0 ATX HD Total.csv", "ticker": "^ATX"},
-    {"file_path": "stock/[Belgium]BEL 20/#0 BEL 20 HD Total.csv", "ticker": "^BFX"},
-    {"file_path": "stock/[Portugal]PSI/#0 PSI HD Total.csv", "ticker": "PSI20.LS"},
+    # --- 주식 (아시아 & 태평양) ---
+    {"category": "주식", "region": "아시아 & 태평양", "folder": "[Korea]KOSPI", "name": "KOSPI", "ticker": "^KS11"},
+    {"category": "주식", "region": "아시아 & 태평양", "folder": "[Korea]KOSDAQ", "name": "KOSDAQ", "ticker": "^KQ11"},
+    {"category": "주식", "region": "아시아 & 태평양", "folder": "[Japan]Nikkei 225", "name": "Nikkei 225", "ticker": "^N225"},
+    {"category": "주식", "region": "아시아 & 태평양", "folder": "[China]Shanghai Comp", "name": "Shanghai Comp", "ticker": "000001.SS"},
+    {"category": "주식", "region": "아시아 & 태평양", "folder": "[China]SZSE Comp", "name": "SZSE Comp", "ticker": "399001.SZ"},
+    {"category": "주식", "region": "아시아 & 태평양", "folder": "[Hong Kong]Hang Seng", "name": "Hang Seng", "ticker": "^HSI"},
+    {"category": "주식", "region": "아시아 & 태평양", "folder": "[Taiwan]Weighted", "name": "Taiwan Weighted", "ticker": "^TWII"},
+    {"category": "주식", "region": "아시아 & 태평양", "folder": "[India]Nifty 50", "name": "Nifty 50", "ticker": "^NSEI"},
+    {"category": "주식", "region": "아시아 & 태평양", "folder": "[Australia]ASX 200", "name": "ASX 200", "ticker": "^AXJO"},
+    {"category": "주식", "region": "아시아 & 태평양", "folder": "[New Zealand]NZ50", "name": "NZ50", "ticker": "^NZ50"},
+    {"category": "주식", "region": "아시아 & 태평양", "folder": "[Indonesia]Jakarta JCI", "name": "Jakarta JCI", "ticker": "^JKSE"},
+    {"category": "주식", "region": "아시아 & 태평양", "folder": "[Thailand]SET", "name": "Thailand SET", "ticker": "^SET.BK"},
+    {"category": "주식", "region": "아시아 & 태평양", "folder": "[Philippines]PSEi", "name": "Philippines PSEi", "ticker": "PSEI.PS"},
 
-    # 아시아 및 태평양
-    {"file_path": "stock/[Korea]KOSPI/#0 KOSPI HD Total.csv", "ticker": "^KS11"},
-    {"file_path": "stock/[Japan]NIKKEI 225/#0 Nikkei 225 HD Total.csv", "ticker": "^N225"},
-    {"file_path": "stock/[Hong kong]Hang Seng/#0 Hang Seng HD Total.csv", "ticker": "^HSI"},
-    {"file_path": "stock/[Taiwan]Taiwan Weighted/#0 Taiwan Weighted HD Total.csv", "ticker": "^TWII"},
-    {"file_path": "stock/[China]Shanghai Composite/#0 Shanghai Composite HD Total.csv", "ticker": "000001.SS"},
-    {"file_path": "stock/[China]SZSE Component/#0 SZSE Component HD Total.csv", "ticker": "399001.SZ"},
-    {"file_path": "stock/[India]Nifty 50/#0 Nifty 50 HD Total.csv", "ticker": "^NSEI"},
-    {"file_path": "stock/[Australia]S&P_ASX 200/#0 S&P_ASX 200 HD Total.csv", "ticker": "^AXJO"},
-    {"file_path": "stock/[Jakarta]Jakarta Stock Exchange Composite Index/#0 Jakarta Stock Exchange Composite Index HD Total.csv", "ticker": "^JKSE"},
-    {"file_path": "stock/[Thailand]Thailand SET Index/#0 SET Index HD Total.csv", "ticker": "^SET.BK"},
-    {"file_path": "stock/[Philippines]PSEi Compositex/#0 PSEi Composite HD Total.csv", "ticker": "PSEI.PS"},
+    # --- 주식 (유럽) ---
+    {"category": "주식", "region": "유럽", "folder": "[Europe]Euro Stoxx 50", "name": "Euro Stoxx 50", "ticker": "^STOXX50E"},
+    {"category": "주식", "region": "유럽", "folder": "[UK]FTSE 100", "name": "FTSE 100", "ticker": "^FTSE"},
+    {"category": "주식", "region": "유럽", "folder": "[Germany]DAX", "name": "DAX", "ticker": "^GDAXI"},
+    {"category": "주식", "region": "유럽", "folder": "[France]CAC 40", "name": "CAC 40", "ticker": "^FCHI"},
+    {"category": "주식", "region": "유럽", "folder": "[Italy]FTSE MIB", "name": "FTSE MIB", "ticker": "FTSEMIB.MI"},
+    {"category": "주식", "region": "유럽", "folder": "[Spain]IBEX 35", "name": "IBEX 35", "ticker": "^IBEX"},
+    {"category": "주식", "region": "유럽", "folder": "[Switzerland]SMI", "name": "Swiss SMI", "ticker": "^SSMI"},
+    {"category": "주식", "region": "유럽", "folder": "[Netherlands]AEX", "name": "Netherlands AEX", "ticker": "^AEX"},
+    {"category": "주식", "region": "유럽", "folder": "[Sweden]OMXS30", "name": "Sweden OMXS30", "ticker": "^OMX"},
+    {"category": "주식", "region": "유럽", "folder": "[Denmark]OMXC25", "name": "Denmark OMXC25", "ticker": "^OMXC25"},
+    {"category": "주식", "region": "유럽", "folder": "[Austria]ATX", "name": "Austria ATX", "ticker": "^ATX"},
+    {"category": "주식", "region": "유럽", "folder": "[Belgium]BEL 20", "name": "Belgium BEL 20", "ticker": "^BFX"},
+    {"category": "주식", "region": "유럽", "folder": "[Hungary]BUX", "name": "Hungary BUX", "ticker": "^BUX"},
 
-    # 중동 및 기타
-    {"file_path": "stock/[Israel]TA 35/#0 TA 35 HD Total.csv", "ticker": "TA35.TA"}, 
-    {"file_path": "stock/[Turkiye]BIST 100/#0 BIST 100 HD Total.csv", "ticker": "XU100.IS"},
-    {"file_path": "stock/[Saudi Arabia]Tadawul All Share Index/#0 Tadawul All Share HD Total.csv", "ticker": "^TASI.SR"},
+    # --- 주식 (중동, 아프리카 & 기타) ---
+    {"category": "주식", "region": "중동, 아프리카 & 기타", "folder": "[Israel]TA 35", "name": "Israel TA 35", "ticker": "TA35.TA"},
+    {"category": "주식", "region": "중동, 아프리카 & 기타", "folder": "[Saudi Arabia]Tadawul", "name": "Saudi Tadawul", "ticker": "^TASI.SR"},
+    {"category": "주식", "region": "중동, 아프리카 & 기타", "folder": "[Turkiye]BIST 100", "name": "Turkiye BIST 100", "ticker": "XU100.IS"},
+    {"category": "주식", "region": "중동, 아프리카 & 기타", "folder": "[Pakistan]KSE100", "name": "Pakistan KSE100", "ticker": "^KSE"},
+
+    # --- 주식 (글로벌 종합) ---
+    {"category": "주식", "region": "글로벌 종합", "folder": "[World]MSCI World", "name": "MSCI World", "ticker": "URTH"},
+    {"category": "주식", "region": "글로벌 종합", "folder": "[World]MSCI Emerging Markets", "name": "Emerging Markets", "ticker": "EEM"},
+
+    # --- 원자재 ---
+    {"category": "원자재", "folder": "[Commodity]WTI Crude Oil", "name": "WTI Crude Oil", "ticker": "CL=F"},
+    {"category": "원자재", "folder": "[Commodity]Brent Oil", "name": "Brent Oil", "ticker": "BZ=F"},
+    {"category": "원자재", "folder": "[Commodity]Natural Gas", "name": "Natural Gas", "ticker": "NG=F"},
+    {"category": "원자재", "folder": "[Commodity]Gold", "name": "Gold", "ticker": "GC=F"},
+    {"category": "원자재", "folder": "[Commodity]Silver", "name": "Silver", "ticker": "SI=F"},
+    {"category": "원자재", "folder": "[Commodity]Copper", "name": "Copper", "ticker": "HG=F"},
+    {"category": "원자재", "folder": "[Commodity]Platinum", "name": "Platinum", "ticker": "PL=F"},
+    {"category": "원자재", "folder": "[Commodity]Palladium", "name": "Palladium", "ticker": "PA=F"},
+    {"category": "원자재", "folder": "[Commodity]Corn", "name": "Corn", "ticker": "ZC=F"},
+    {"category": "원자재", "folder": "[Commodity]Wheat", "name": "Wheat", "ticker": "ZW=F"},
+    {"category": "원자재", "folder": "[Commodity]Soybean", "name": "Soybean", "ticker": "ZS=F"},
+    {"category": "원자재", "folder": "[Commodity]Sugar", "name": "Sugar", "ticker": "SB=F"},
+    {"category": "원자재", "folder": "[Commodity]Coffee", "name": "Coffee", "ticker": "KC=F"},
+
+    # --- 채권 ---
+    {"category": "채권", "folder": "[Bond]US 10Y Yield", "name": "US 10Y Treasury Yield", "ticker": "^TNX"},
+    {"category": "채권", "folder": "[Bond]US 30Y Yield", "name": "US 30Y Treasury Yield", "ticker": "^TYX"},
+    {"category": "채권", "folder": "[Bond]US 5Y Yield", "name": "US 5Y Treasury Yield", "ticker": "^FVX"},
+    {"category": "채권", "folder": "[Bond]US 3M Yield", "name": "US 3M Treasury Yield", "ticker": "^IRX"},
+    {"category": "채권", "folder": "[ETF]US Long Treasury", "name": "TLT", "ticker": "TLT"},
+    {"category": "채권", "folder": "[ETF]US Mid Treasury", "name": "IEF", "ticker": "IEF"},
+    {"category": "채권", "folder": "[ETF]US Short Treasury", "name": "SHY", "ticker": "SHY"},
+    {"category": "채권", "folder": "[ETF]US Aggregate Bond", "name": "AGG", "ticker": "AGG"},
+    {"category": "채권", "folder": "[ETF]US Corp Bond", "name": "LQD", "ticker": "LQD"},
+    {"category": "채권", "folder": "[ETF]US High Yield", "name": "HYG", "ticker": "HYG"},
+
+    # --- 환율 ---
+    {"category": "환율", "folder": "[Currency]USD_KRW", "name": "USD to KRW", "ticker": "KRW=X"},
+    {"category": "환율", "folder": "[Currency]JPY_KRW", "name": "JPY to KRW", "ticker": "JPYKRW=X"},
+    {"category": "환율", "folder": "[Currency]EUR_USD", "name": "EUR to USD", "ticker": "EURUSD=X"},
+    {"category": "환율", "folder": "[Currency]Dollar Index", "name": "US Dollar Index", "ticker": "DX-Y.NYB"}
 ]
 
-# =====================================================================
-# 2. 업데이트를 수행하는 함수 
-# =====================================================================
-def update_index_data(master_file, ticker):
-    # 파일 경로에서 보기 좋게 자산 이름만 추출 (예: 'S&P 500 HD')
-    asset_name = os.path.basename(master_file).replace("#0 ", "").replace(" Total.csv", "")
+def update_daily_data():
+    base_dir = "stock" # 깃허브 최상위 폴더 기준
     
-    try:
-        df_master = pd.read_csv(master_file, index_col='Date', parse_dates=True, thousands=',')
-    except FileNotFoundError:
-        print(f"[{asset_name}] 오류: 파일을 찾을 수 없습니다. 경로를 확인해주세요: {master_file}")
-        return
-    
-    last_date = df_master.index.max()
-    start_date = last_date + timedelta(days=1)
-    end_date = datetime.today() - timedelta(days=1)
-    
-    if start_date > end_date:
-        print(f"[{asset_name}] 마지막 데이터({last_date.strftime('%Y-%m-%d')}): 이미 최신 상태입니다.")
-        return
-
-    print(f"[{asset_name}] {start_date.strftime('%Y-%m-%d')} ~ 오늘까지의 빈 공백 데이터를 수집합니다...")
-    
-    # progress=False를 넣어 수집 중 진행바가 지저분하게 뜨는 것을 막습니다.
-    new_data = yf.download(ticker, start=start_date.strftime('%Y-%m-%d'), end=(end_date + timedelta(days=1)).strftime('%Y-%m-%d'), progress=False)
-    
-    if new_data.empty:
-        print(f"[{asset_name}] 추가할 새로운 데이터가 없습니다 (주말/공휴일 등).")
-        print("-" * 50)
-        return
-    
-    # yfinance가 ('Close', '^GSPC') 처럼 2단으로 가져오면 뒤에 있는 티커명을 날려버립니다.
-    if isinstance(new_data.columns, pd.MultiIndex):
-        new_data.columns = new_data.columns.droplevel(1)
-
-    # 컬럼명 정리 및 변동률(Change %) 계산
-    new_data.rename(columns={'Close': 'Price', 'Volume': 'Vol.'}, inplace=True)
-    new_data['Change %'] = new_data['Price'].pct_change() * 100
-    
-    last_price = df_master.loc[last_date, 'Price']
-    if isinstance(last_price, pd.Series): 
-        last_price = last_price.iloc[0]
+    for asset in assets:
+        ticker = asset["ticker"]
+        category = asset["category"]
+        region = asset.get("region", "")
+        folder = asset["folder"]
+        base_name = asset["name"]
         
-    new_data.iloc[0, new_data.columns.get_loc('Change %')] = ((new_data['Price'].iloc[0] - float(last_price)) / float(last_price)) * 100
-    
-    new_data['Change %'] = new_data['Change %'].apply(lambda x: f"{x:.2f}%")
-    new_data = new_data[['Price', 'Open', 'High', 'Low', 'Vol.', 'Change %']]
+        # 1. 대상 폴더 경로 찾기
+        if region:
+            target_dir = os.path.join(base_dir, category, region, folder)
+        else:
+            target_dir = os.path.join(base_dir, category, folder)
+            
+        if not os.path.exists(target_dir):
+            print(f"❌ 폴더 없음 (건너뜀): {target_dir}")
+            continue
 
-    # 기존 데이터와 새 데이터 병합
-    df_updated_master = pd.concat([df_master, new_data])
-    df_updated_master = df_updated_master[~df_updated_master.index.duplicated(keep='last')]
-    df_updated_master.sort_index(ascending=False, inplace=True) 
-    
-    df_updated_master.index = df_updated_master.index.strftime('%m/%d/%Y')
-    df_updated_master.index.name = 'Date'
-    
-    # 덮어쓰기 저장
-    df_updated_master.to_csv(master_file)
-    print(f"[{asset_name}] 성공! {len(new_data)}일치의 데이터가 추가되었습니다.")
-    print("-" * 50)
+        # 2. 폴더 내에서 해당 종목의 CSV 파일 찾기 (연도 태그 무시하고 찾음)
+        existing_file = None
+        for file in os.listdir(target_dir):
+            if file.startswith(base_name + "_") and file.endswith(".csv"):
+                existing_file = os.path.join(target_dir, file)
+                break
+                
+        if not existing_file:
+            print(f"❌ 파일 없음 (건너뜀): {base_name} in {target_dir}")
+            continue
 
-# =====================================================================
-# 3. 전체 자동화 실행 부분 (여기가 핵심입니다)
-# =====================================================================
+        print(f"[{base_name}] 최신 데이터 업데이트 중... ({ticker})")
+
+        try:
+            # 3. 기존 데이터 불러오기
+            df_existing = pd.read_csv(existing_file, index_col='Date')
+            df_existing.index = pd.to_datetime(df_existing.index)
+            last_date = df_existing.index.max()
+            last_price = df_existing.loc[last_date, 'Price']
+
+            # 4. 최근 5일치 데이터 받아오기 (휴일 등 누락 방지)
+            df_recent = yf.download(ticker, period="5d", progress=False)
+            
+            if df_recent.empty:
+                continue
+
+            # 다중 인덱스 평탄화
+            if isinstance(df_recent.columns, pd.MultiIndex):
+                df_recent.columns = df_recent.columns.droplevel(1)
+
+            # 가격 설정 및 장중 공란 제거
+            if 'Adj Close' in df_recent.columns:
+                df_recent['Price'] = df_recent['Adj Close']
+            else:
+                df_recent['Price'] = df_recent['Close']
+                
+            df_recent.dropna(subset=['Price'], inplace=True)
+            df_recent.index = pd.to_datetime(df_recent.index.date) # 시간 제거
+            
+            # 5. 기존 데이터의 마지막 날짜보다 '이후'인 새로운 날짜만 추출
+            new_rows = df_recent[df_recent.index > last_date].copy()
+            
+            if new_rows.empty:
+                print(f"  -> 🔹 이미 최신 상태입니다. (마지막 반영: {last_date.strftime('%Y-%m-%d')})")
+                continue
+                
+            # 6. 새로운 날짜의 Change % 계산 (수익률)
+            new_rows.rename(columns={'Volume': 'Vol.'}, inplace=True)
+            
+            for idx, row in new_rows.iterrows():
+                curr_price = row['Price']
+                change_pct = ((curr_price - last_price) / last_price) * 100
+                new_rows.loc[idx, 'Change %'] = f"{change_pct:.2f}%"
+                last_price = curr_price # 여러 날짜가 추가될 경우를 대비해 갱신
+                
+            new_rows = new_rows[['Price', 'Open', 'High', 'Low', 'Vol.', 'Change %']]
+            
+            # 7. 기존 데이터와 합치고 다시 내림차순 정렬 (최신이 맨 위로)
+            df_combined = pd.concat([new_rows, df_existing])
+            df_combined.sort_index(ascending=False, inplace=True)
+            
+            # 날짜 포맷 원상 복구 및 저장
+            df_combined.index = df_combined.index.strftime('%m/%d/%Y')
+            df_combined.index.name = 'Date'
+            df_combined.to_csv(existing_file)
+            
+            print(f"  -> ✅ 성공! {len(new_rows)}일치 데이터가 추가되었습니다.")
+
+        except Exception as e:
+            print(f"  -> ❌ 에러 발생 ({ticker}): {e}")
+
 if __name__ == "__main__":
-    print("=== 데이터 자동 업데이트를 시작합니다 ===")
-    
-    # 위에 선언한 assets_to_update 리스트에서 하나씩 꺼내어 업데이트 함수를 실행합니다.
-    for asset in assets_to_update:
-        update_index_data(master_file=asset["file_path"], ticker=asset["ticker"])
-        
-    print("=== 모든 데이터 업데이트가 완료되었습니다! ===")
+    print("🔄 일일 금융 데이터 업데이트를 시작합니다...\n" + "="*50)
+    update_daily_data()
+    print("="*50 + "\n🎉 모든 데이터 업데이트가 완료되었습니다!")
