@@ -83,11 +83,37 @@ assets = [
     {"category": "채권", "folder": "[ETF]US Corp Bond", "name": "LQD", "ticker": "LQD"},
     {"category": "채권", "folder": "[ETF]US High Yield", "name": "HYG", "ticker": "HYG"},
 
-    # --- 환율 ---
-    {"category": "환율", "folder": "[Currency]USD_KRW", "name": "USD to KRW", "ticker": "KRW=X"},
-    {"category": "환율", "folder": "[Currency]JPY_KRW", "name": "JPY to KRW", "ticker": "JPYKRW=X"},
-    {"category": "환율", "folder": "[Currency]EUR_USD", "name": "EUR to USD", "ticker": "EURUSD=X"},
-    {"category": "환율", "folder": "[Currency]Dollar Index", "name": "US Dollar Index", "ticker": "DX-Y.NYB"}
+    # --- 1달러당 각국 화폐 (1 USD = X Local Currency) ---
+    {"category": "환율", "folder": "[Currency]USD_KRW", "name": "USD to KRW", "ticker": "KRW=X"}, # 한국 원
+    {"category": "환율", "folder": "[Currency]USD_JPY", "name": "USD to JPY", "ticker": "JPY=X"}, # 일본 엔
+    {"category": "환율", "folder": "[Currency]USD_CNY", "name": "USD to CNY", "ticker": "CNY=X"}, # 중국 위안 (역내)
+    {"category": "환율", "folder": "[Currency]USD_HKD", "name": "USD to HKD", "ticker": "HKD=X"}, # 홍콩 달러
+    {"category": "환율", "folder": "[Currency]USD_TWD", "name": "USD to TWD", "ticker": "TWD=X"}, # 대만 달러
+    {"category": "환율", "folder": "[Currency]USD_INR", "name": "USD to INR", "ticker": "INR=X"}, # 인도 루피
+    {"category": "환율", "folder": "[Currency]USD_IDR", "name": "USD to IDR", "ticker": "IDR=X"}, # 인도네시아 루피아
+    {"category": "환율", "folder": "[Currency]USD_THB", "name": "USD to THB", "ticker": "THB=X"}, # 태국 바트
+    {"category": "환율", "folder": "[Currency]USD_PHP", "name": "USD to PHP", "ticker": "PHP=X"}, # 필리핀 페소
+    {"category": "환율", "folder": "[Currency]USD_CAD", "name": "USD to CAD", "ticker": "CAD=X"}, # 캐나다 달러
+    {"category": "환율", "folder": "[Currency]USD_BRL", "name": "USD to BRL", "ticker": "BRL=X"}, # 브라질 헤알
+    {"category": "환율", "folder": "[Currency]USD_MXN", "name": "USD to MXN", "ticker": "MXN=X"}, # 멕시코 페소
+    {"category": "환율", "folder": "[Currency]USD_CHF", "name": "USD to CHF", "ticker": "CHF=X"}, # 스위스 프랑
+    {"category": "환율", "folder": "[Currency]USD_SEK", "name": "USD to SEK", "ticker": "SEK=X"}, # 스웨덴 크로나
+    {"category": "환율", "folder": "[Currency]USD_DKK", "name": "USD to DKK", "ticker": "DKK=X"}, # 덴마크 크로네
+    {"category": "환율", "folder": "[Currency]USD_HUF", "name": "USD to HUF", "ticker": "HUF=X"}, # 헝가리 포린트
+    {"category": "환율", "folder": "[Currency]USD_ILS", "name": "USD to ILS", "ticker": "ILS=X"}, # 이스라엘 세켈
+    {"category": "환율", "folder": "[Currency]USD_SAR", "name": "USD to SAR", "ticker": "SAR=X"}, # 사우디 리얄
+    {"category": "환율", "folder": "[Currency]USD_TRY", "name": "USD to TRY", "ticker": "TRY=X"}, # 튀르키예 리라
+    {"category": "환율", "folder": "[Currency]USD_PKR", "name": "USD to PKR", "ticker": "PKR=X"}, # 파키스탄 루피
+
+    # --- 1 각국 화폐당 달러 (1 Local Currency = X USD) ---
+    {"category": "환율", "folder": "[Currency]EUR_USD", "name": "EUR to USD", "ticker": "EURUSD=X"}, # 유로
+    {"category": "환율", "folder": "[Currency]GBP_USD", "name": "GBP to USD", "ticker": "GBPUSD=X"}, # 영국 파운드
+    {"category": "환율", "folder": "[Currency]AUD_USD", "name": "AUD to USD", "ticker": "AUDUSD=X"}, # 호주 달러
+    {"category": "환율", "folder": "[Currency]NZD_USD", "name": "NZD to USD", "ticker": "NZDUSD=X"}, # 뉴질랜드 달러
+
+    # --- 기타 주요 환율 지표 ---
+    {"category": "환율", "folder": "[Currency]JPY_KRW", "name": "JPY to KRW", "ticker": "JPYKRW=X"}, # 엔/원 (100엔 기준이 아닌 1엔 기준임에 주의)
+    {"category": "환율", "folder": "[Currency]Dollar Index", "name": "US Dollar Index", "ticker": "DX-Y.NYB"} # 달러 인덱스
 ]
 
 def update_daily_data():
