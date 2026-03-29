@@ -3,9 +3,13 @@ import pandas as pd
 import yfinance as yf
 from datetime import datetime
 
-# 1. 모든 자산 리스트 (초기화 스크립트와 완벽히 동일)
 assets = [
-    # --- 주식 (북미 & 남미) ---
+    # ==========================================
+    # 📈 1. 주식 (지수 - Index: 배당 없음, 시장 지표용)
+    # ==========================================
+    # ==========================================
+    # 📈 1-1. 주식 (북미 & 남미)
+    # ==========================================
     {"category": "주식", "region": "북미 & 남미", "folder": "[US]S&P 500", "name": "S&P 500", "ticker": "^GSPC"},
     {"category": "주식", "region": "북미 & 남미", "folder": "[US]S&P 500 TR", "name": "S&P 500 TR", "ticker": "^SP500TR"},
     {"category": "주식", "region": "북미 & 남미", "folder": "[US]Dow Jones", "name": "Dow Jones", "ticker": "^DJI"},
@@ -16,7 +20,9 @@ assets = [
     {"category": "주식", "region": "북미 & 남미", "folder": "[Brazil]Bovespa", "name": "Bovespa", "ticker": "^BVSP"},
     {"category": "주식", "region": "북미 & 남미", "folder": "[Mexico]IPC", "name": "Mexico IPC", "ticker": "^MXX"},
 
-    # --- 주식 (아시아 & 태평양) ---
+    # ==========================================
+    # 📈 1-2. 주식 (아시아 & 태평양)
+    # ==========================================
     {"category": "주식", "region": "아시아 & 태평양", "folder": "[Korea]KOSPI", "name": "KOSPI", "ticker": "^KS11"},
     {"category": "주식", "region": "아시아 & 태평양", "folder": "[Korea]KOSDAQ", "name": "KOSDAQ", "ticker": "^KQ11"},
     {"category": "주식", "region": "아시아 & 태평양", "folder": "[Japan]Nikkei 225", "name": "Nikkei 225", "ticker": "^N225"},
@@ -31,7 +37,9 @@ assets = [
     {"category": "주식", "region": "아시아 & 태평양", "folder": "[Thailand]SET", "name": "Thailand SET", "ticker": "^SET.BK"},
     {"category": "주식", "region": "아시아 & 태평양", "folder": "[Philippines]PSEi", "name": "Philippines PSEi", "ticker": "PSEI.PS"},
 
-    # --- 주식 (유럽) ---
+    # ==========================================
+    # 📈 1-3. 주식 (유럽)
+    # ==========================================
     {"category": "주식", "region": "유럽", "folder": "[Europe]Euro Stoxx 50", "name": "Euro Stoxx 50", "ticker": "^STOXX50E"},
     {"category": "주식", "region": "유럽", "folder": "[UK]FTSE 100", "name": "FTSE 100", "ticker": "^FTSE"},
     {"category": "주식", "region": "유럽", "folder": "[Germany]DAX", "name": "DAX", "ticker": "^GDAXI"},
@@ -46,17 +54,24 @@ assets = [
     {"category": "주식", "region": "유럽", "folder": "[Belgium]BEL 20", "name": "Belgium BEL 20", "ticker": "^BFX"},
     {"category": "주식", "region": "유럽", "folder": "[Hungary]BUX", "name": "Hungary BUX", "ticker": "^BUX"},
 
-    # --- 주식 (중동, 아프리카 & 기타) ---
+    # ==========================================
+    # 📈 1-4. 주식 (중동, 아프리카 & 기타)
+    # ==========================================
     {"category": "주식", "region": "중동, 아프리카 & 기타", "folder": "[Israel]TA 35", "name": "Israel TA 35", "ticker": "TA35.TA"},
     {"category": "주식", "region": "중동, 아프리카 & 기타", "folder": "[Saudi Arabia]Tadawul", "name": "Saudi Tadawul", "ticker": "^TASI.SR"},
     {"category": "주식", "region": "중동, 아프리카 & 기타", "folder": "[Turkiye]BIST 100", "name": "Turkiye BIST 100", "ticker": "XU100.IS"},
     {"category": "주식", "region": "중동, 아프리카 & 기타", "folder": "[Pakistan]KSE100", "name": "Pakistan KSE100", "ticker": "^KSE"},
 
-    # --- 주식 (글로벌 종합) ---
+    # ==========================================
+    # 📈 1-5. 주식 (글로벌 종합)
+    # ==========================================
     {"category": "주식", "region": "글로벌 종합", "folder": "[World]MSCI World", "name": "MSCI World", "ticker": "URTH"},
     {"category": "주식", "region": "글로벌 종합", "folder": "[World]MSCI Emerging Markets", "name": "Emerging Markets", "ticker": "EEM"},
 
-    # --- 원자재 ---
+
+    # ==========================================
+    # 🛢️ 2. 원자재 (선물 - Futures: 배당 없음, 시장 지표용)
+    # ==========================================
     {"category": "원자재", "folder": "[Commodity]WTI Crude Oil", "name": "WTI Crude Oil", "ticker": "CL=F"},
     {"category": "원자재", "folder": "[Commodity]Brent Oil", "name": "Brent Oil", "ticker": "BZ=F"},
     {"category": "원자재", "folder": "[Commodity]Natural Gas", "name": "Natural Gas", "ticker": "NG=F"},
@@ -71,19 +86,18 @@ assets = [
     {"category": "원자재", "folder": "[Commodity]Sugar", "name": "Sugar", "ticker": "SB=F"},
     {"category": "원자재", "folder": "[Commodity]Coffee", "name": "Coffee", "ticker": "KC=F"},
 
-    # --- 채권 ---
+    # ==========================================
+    # 🏦 3. 채권 (금리 - Yields: 이자 없음, 시장 지표용)
+    # ==========================================
     {"category": "채권", "folder": "[Bond]US 10Y Yield", "name": "US 10Y Treasury Yield", "ticker": "^TNX"},
     {"category": "채권", "folder": "[Bond]US 30Y Yield", "name": "US 30Y Treasury Yield", "ticker": "^TYX"},
     {"category": "채권", "folder": "[Bond]US 5Y Yield", "name": "US 5Y Treasury Yield", "ticker": "^FVX"},
     {"category": "채권", "folder": "[Bond]US 3M Yield", "name": "US 3M Treasury Yield", "ticker": "^IRX"},
-    {"category": "채권", "folder": "[ETF]US Long Treasury", "name": "TLT", "ticker": "TLT"},
-    {"category": "채권", "folder": "[ETF]US Mid Treasury", "name": "IEF", "ticker": "IEF"},
-    {"category": "채권", "folder": "[ETF]US Short Treasury", "name": "SHY", "ticker": "SHY"},
-    {"category": "채권", "folder": "[ETF]US Aggregate Bond", "name": "AGG", "ticker": "AGG"},
-    {"category": "채권", "folder": "[ETF]US Corp Bond", "name": "LQD", "ticker": "LQD"},
-    {"category": "채권", "folder": "[ETF]US High Yield", "name": "HYG", "ticker": "HYG"},
 
-    # --- 1달러당 각국 화폐 (1 USD = X Local Currency) ---
+    # ==========================================
+    # 💵 4. 환율 (Currencies)
+    # ==========================================
+     # --- 1달러당 각국 화폐 (1 USD = X Local Currency) ---
     {"category": "환율", "folder": "[Currency]USD_KRW", "name": "USD to KRW", "ticker": "KRW=X"}, # 한국 원
     {"category": "환율", "folder": "[Currency]USD_JPY", "name": "USD to JPY", "ticker": "JPY=X"}, # 일본 엔
     {"category": "환율", "folder": "[Currency]USD_CNY", "name": "USD to CNY", "ticker": "CNY=X"}, # 중국 위안 (역내)
@@ -113,30 +127,66 @@ assets = [
 
     # --- 기타 주요 환율 지표 ---
     {"category": "환율", "folder": "[Currency]JPY_KRW", "name": "JPY to KRW", "ticker": "JPYKRW=X"}, # 엔/원 (100엔 기준이 아닌 1엔 기준임에 주의)
-    {"category": "환율", "folder": "[Currency]Dollar Index", "name": "US Dollar Index", "ticker": "DX-Y.NYB"} # 달러 인덱스
+    {"category": "환율", "folder": "[Currency]Dollar Index", "name": "US Dollar Index", "ticker": "DX-Y.NYB"}, # 달러 인덱스
+
+    # ==========================================
+    # ⭐ 5. ETF (실전 백테스팅용: 배당금 포함, 달러 기준 거래)
+    # ==========================================
+    # --- ETF > 주식 ---
+    {"category": "ETF", "asset_type": "주식", "region": "북미 & 남미", "folder": "[US]S&P 500", "name": "SPY", "ticker": "SPY"}, # S&P 500 대장 ETF
+    {"category": "ETF", "asset_type": "주식", "region": "북미 & 남미", "folder": "[US]NASDAQ", "name": "QQQ", "ticker": "QQQ"}, # 나스닥 대장 ETF
+    {"category": "ETF", "asset_type": "주식", "region": "북미 & 남미", "folder": "[US]Dow Jones", "name": "DIA", "ticker": "DIA"}, # 다우존스 ETF
+    {"category": "ETF", "asset_type": "주식", "region": "북미 & 남미", "folder": "[US]Russell 2000", "name": "IWM", "ticker": "IWM"}, # 러셀 2000 ETF
+    {"category": "ETF", "asset_type": "주식", "region": "아시아 & 태평양", "folder": "[Korea]KOSPI", "name": "EWY", "ticker": "EWY"}, # 한국 투자 ETF
+    {"category": "ETF", "asset_type": "주식", "region": "아시아 & 태평양", "folder": "[Japan]Nikkei", "name": "EWJ", "ticker": "EWJ"}, # 일본 투자 ETF
+    {"category": "ETF", "asset_type": "주식", "region": "아시아 & 태평양", "folder": "[China]Broad", "name": "MCHI", "ticker": "MCHI"}, # 중국 투자 ETF
+    {"category": "ETF", "asset_type": "주식", "region": "아시아 & 태평양", "folder": "[India]Nifty", "name": "INDA", "ticker": "INDA"}, # 인도 투자 ETF
+    {"category": "ETF", "asset_type": "주식", "region": "유럽", "folder": "[Europe]Broad", "name": "VGK", "ticker": "VGK"}, # 유럽 전체 투자 ETF
+    {"category": "ETF", "asset_type": "주식", "region": "글로벌 종합", "folder": "[World]MSCI World", "name": "URTH", "ticker": "URTH"}, # 전 세계 선진국 ETF
+    {"category": "ETF", "asset_type": "주식", "region": "글로벌 종합", "folder": "[World]Emerging", "name": "EEM", "ticker": "EEM"}, # 신흥국 전체 ETF
+
+    # --- ETF > 채권 (기존 채권 폴더에서 이사 옴!) ---
+    {"category": "ETF", "asset_type": "채권", "folder": "[ETF]US Long Treasury", "name": "TLT", "ticker": "TLT"}, # 20년 이상 국채
+    {"category": "ETF", "asset_type": "채권", "folder": "[ETF]US Mid Treasury", "name": "IEF", "ticker": "IEF"}, # 7~10년 국채
+    {"category": "ETF", "asset_type": "채권", "folder": "[ETF]US Short Treasury", "name": "SHY", "ticker": "SHY"}, # 1~3년 국채
+    {"category": "ETF", "asset_type": "채권", "folder": "[ETF]US Aggregate Bond", "name": "AGG", "ticker": "AGG"}, # 종합 채권
+    {"category": "ETF", "asset_type": "채권", "folder": "[ETF]US Corp Bond", "name": "LQD", "ticker": "LQD"}, # 회사채
+    {"category": "ETF", "asset_type": "채권", "folder": "[ETF]US High Yield", "name": "HYG", "ticker": "HYG"}, # 하이일드 채권
+
+    # --- ETF > 원자재 (선물 대신 투자할 수 있는 상품들) ---
+    {"category": "ETF", "asset_type": "원자재", "folder": "[Commodity]Gold", "name": "GLD", "ticker": "GLD"}, # 금 ETF
+    {"category": "ETF", "asset_type": "원자재", "folder": "[Commodity]Silver", "name": "SLV", "ticker": "SLV"}, # 은 ETF
+    {"category": "ETF", "asset_type": "원자재", "folder": "[Commodity]WTI Crude Oil", "name": "USO", "ticker": "USO"}, # 원유 ETF
+    {"category": "ETF", "asset_type": "원자재", "folder": "[Commodity]Broad Agriculture", "name": "DBA", "ticker": "DBA"}, # 농산물 종합 ETF (옥수수, 밀 등)
+    {"category": "ETF", "asset_type": "원자재", "folder": "[Commodity]Copper", "name": "CPER", "ticker": "CPER"} # 구리 ETF
 ]
 
 def update_daily_data():
-    base_dir = "stock" # 깃허브 최상위 폴더 기준
+    # 💡 깃허브 서버에서는 최상위 폴더 이름인 "stock"을 기준으로 시작합니다.
+    base_dir = "stock" 
     
     for asset in assets:
         ticker = asset["ticker"]
-        category = asset["category"]
-        region = asset.get("region", "")
-        folder = asset["folder"]
+        category_name = asset["category"]
+        folder_name = asset["folder"]
         base_name = asset["name"]
         
-        # 1. 대상 폴더 경로 찾기
-        if region:
-            target_dir = os.path.join(base_dir, category, region, folder)
-        else:
-            target_dir = os.path.join(base_dir, category, folder)
+        # 💡 핵심 1: 업그레이드된 스마트 경로 탐색기 (ETF 하위 폴더까지 완벽 추적)
+        path_parts = [base_dir, category_name]
+        if "asset_type" in asset:
+            path_parts.append(asset["asset_type"]) # 예: 주식, 채권, 원자재
+        if "region" in asset:
+            path_parts.append(asset["region"])     # 예: 북미 & 남미
+        path_parts.append(folder_name)             # 예: [US]S&P 500
+        
+        # 리스트에 있는 항목들을 슬래시(/)로 합쳐서 최종 경로 완성
+        target_dir = os.path.join(*path_parts)
             
         if not os.path.exists(target_dir):
             print(f"❌ 폴더 없음 (건너뜀): {target_dir}")
             continue
 
-        # 2. 폴더 내에서 해당 종목의 CSV 파일 찾기 (연도 태그 무시하고 찾음)
+        # 해당 폴더 안에서 연도(_1927 등)가 붙은 CSV 파일 찾기
         existing_file = None
         for file in os.listdir(target_dir):
             if file.startswith(base_name + "_") and file.endswith(".csv"):
@@ -150,54 +200,53 @@ def update_daily_data():
         print(f"[{base_name}] 최신 데이터 업데이트 중... ({ticker})")
 
         try:
-            # 3. 기존 데이터 불러오기
+            # 기존 데이터 불러오기
             df_existing = pd.read_csv(existing_file, index_col='Date')
             df_existing.index = pd.to_datetime(df_existing.index)
             last_date = df_existing.index.max()
             last_price = df_existing.loc[last_date, 'Price']
 
-            # 4. 최근 5일치 데이터 받아오기 (휴일 등 누락 방지)
-            df_recent = yf.download(ticker, period="5d", progress=False)
+            # 💡 핵심 2: actions=True 를 넣어서 새로운 날짜의 배당금도 가져옵니다!
+            df_recent = yf.download(ticker, period="5d", progress=False, actions=True)
             
             if df_recent.empty:
                 continue
 
-            # 다중 인덱스 평탄화
             if isinstance(df_recent.columns, pd.MultiIndex):
                 df_recent.columns = df_recent.columns.droplevel(1)
 
-            # 가격 설정 및 장중 공란 제거
             if 'Adj Close' in df_recent.columns:
                 df_recent['Price'] = df_recent['Adj Close']
             else:
                 df_recent['Price'] = df_recent['Close']
                 
             df_recent.dropna(subset=['Price'], inplace=True)
-            df_recent.index = pd.to_datetime(df_recent.index.date) # 시간 제거
+            df_recent.index = pd.to_datetime(df_recent.index.date)
             
-            # 5. 기존 데이터의 마지막 날짜보다 '이후'인 새로운 날짜만 추출
             new_rows = df_recent[df_recent.index > last_date].copy()
             
             if new_rows.empty:
                 print(f"  -> 🔹 이미 최신 상태입니다. (마지막 반영: {last_date.strftime('%Y-%m-%d')})")
                 continue
                 
-            # 6. 새로운 날짜의 Change % 계산 (수익률)
             new_rows.rename(columns={'Volume': 'Vol.'}, inplace=True)
             
             for idx, row in new_rows.iterrows():
                 curr_price = row['Price']
                 change_pct = ((curr_price - last_price) / last_price) * 100
                 new_rows.loc[idx, 'Change %'] = f"{change_pct:.2f}%"
-                last_price = curr_price # 여러 날짜가 추가될 경우를 대비해 갱신
+                last_price = curr_price 
                 
-            new_rows = new_rows[['Price', 'Open', 'High', 'Low', 'Vol.', 'Change %']]
+            # 💡 배당금이 없는 지수나 환율일 경우 0.0으로 채워주기
+            if 'Dividends' not in new_rows.columns:
+                new_rows['Dividends'] = 0.0
+                
+            # 💡 기존 엑셀과 동일하게 'Dividends' 열을 포함하여 합칠 준비 완료
+            new_rows = new_rows[['Price', 'Open', 'High', 'Low', 'Vol.', 'Change %', 'Dividends']]
             
-            # 7. 기존 데이터와 합치고 다시 내림차순 정렬 (최신이 맨 위로)
             df_combined = pd.concat([new_rows, df_existing])
             df_combined.sort_index(ascending=False, inplace=True)
             
-            # 날짜 포맷 원상 복구 및 저장
             df_combined.index = df_combined.index.strftime('%m/%d/%Y')
             df_combined.index.name = 'Date'
             df_combined.to_csv(existing_file)
